@@ -215,7 +215,7 @@ namespace Arsenal.Items
                 Description = "A foregrip with a built-in aiming laser (an under-barrel laser module on a pistol). Part of a CQB " +
                               "build: faster, steadier fire, an aiming laser, and better accuracy at night.",
                 RecipeTemplate = ResourceID.eq_pistol,
-                RecipeCost = "res_metal:1,res_planks:1,res_electronics:1",
+                RecipeCost = "res_metal:1,res_wood:1,res_electronics:1",
                 RecipeTime = 0.5f,
                 Research = ArsenalIds.GunsmithingResearch,
             },
@@ -338,7 +338,7 @@ namespace Arsenal.Items
                 VisionBonus = 0.3f,       // +30% view range
                 Camouflage = 30f,         // enemies beyond 30 m can't target the wearer (pistol reach 50, rifle 75)
                 CamouflageReveal = 5f,
-                RecipeCost = "res_metal:1,res_fuel:2,res_planks:1", // protectors: metal 1, fuel 2
+                RecipeCost = "res_metal:1,res_fuel:2,res_wood:1", // protectors: metal 1, fuel 2
                 RecipeTime = 1.2f,
                 LookClothes = 0,
                 LookChest = 1,

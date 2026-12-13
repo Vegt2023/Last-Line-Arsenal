@@ -430,7 +430,7 @@ Kits are made at the **Gunsmith** (see above) and fitted there, in 30% of the gu
 | Kit | Cost | Part of |
 |---|---|---|
 | Red Dot Sight | metal 1, electronics 1 | CQB |
-| Tactical Grip (laser) | metal 1, planks 1, electronics 1 | CQB |
+| Tactical Grip (laser) | metal 1, wood 1, electronics 1 | CQB |
 | Bayonet | metal 1 | CQB build of the shotgun, assault rifle, Operator Rifle and Bolt Rifle |
 | Scope | metal 1, electronics 1 | every Marksman build, Marksman Revolver, Marksman 20 mm, both anti-materiel rifles, 90 mm; Bolt Rifle → sniper rifle |
 | Bipod | metal 1 | Marksman assault rifle, sniper and Operator Rifle; both anti-materiel rifles; 20 mm Rifle; 90 mm |

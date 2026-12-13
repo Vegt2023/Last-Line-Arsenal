@@ -58,7 +58,7 @@ namespace Arsenal.Items
         {
             ResourceID recipe = EffectiveRecipeTemplate;
             CfgRecipeCost = config.Bind(Section, "CraftCost", RecipeCost,
-                $"Crafting cost as 'res_metal:2,res_planks:1'. Leave empty to use the {recipe} recipe cost.");
+                $"Crafting cost as 'res_metal:2,res_wood:1'. Leave empty to use the {recipe} recipe cost.");
             CfgRecipeTime = config.Bind(Section, "CraftTimeMultiplier", RecipeTime,
                 $"Crafting time, relative to the {recipe} recipe. Like vanilla, the real time also depends on the workers.");
             if (!string.IsNullOrEmpty(AltRecipeCost))
