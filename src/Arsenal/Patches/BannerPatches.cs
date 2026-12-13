@@ -35,8 +35,24 @@ namespace Arsenal.Patches
                 "On the squad banner and map pointer, draw Arsenal weapons with a bolder, solid icon that reads at small size.");
         }
 
+        // The game's SetWeaponIcon is a one-line method that Mono's compiler copies into its callers, so a hook on it
+        // alone mostly never runs. The banner is also checked each frame (one dictionary lookup) and the pointer on
+        // every update, which can't be skipped that way.
         [HarmonyPostfix]
         [HarmonyPatch(typeof(SquadLabel), "SetWeaponIcon")]
+        private static void LabelSet(SquadLabel __instance) => Label(__instance);
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(SquadLabel), "Update")]
+        private static void LabelEachFrame(SquadLabel __instance)
+        {
+            Image icon = LabelIcon(__instance);
+            if (icon != null && icon.sprite != null && icon.sprite.texture != null && icon.sprite.texture.name.StartsWith("Arsenal_"))
+            {
+                Label(__instance);
+            }
+        }
+
         private static void Label(SquadLabel __instance)
         {
             Image icon = LabelIcon(__instance);
@@ -82,6 +98,12 @@ namespace Arsenal.Patches
 
         [HarmonyPostfix]
         [HarmonyPatch(typeof(HumanPointer), nameof(HumanPointer.SetWeaponIcon))]
+        private static void PointerSet(HumanPointer __instance) => Pointer(__instance);
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(HumanPointer), nameof(HumanPointer.UpdateState))]
+        private static void PointerUpdated(HumanPointer __instance) => Pointer(__instance);
+
         private static void Pointer(HumanPointer __instance)
         {
             SpriteRenderer icon = PointerIcon(__instance);
