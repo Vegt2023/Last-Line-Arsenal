@@ -358,6 +358,28 @@ PROGRESS_5 = [
      "Night Optics and the Exoskeleton moved under Electricity, so no research tree spills off the panel any more."),
 ]
 
+# Experimental release (17_release.png): what changed since dev update 5
+RELEASE = [
+    (["Suppressor", "TacticalGrip"], "Fit & remove tabs",
+     "The Gunsmith's gun row now has two tabs: Fit kits and Remove kits, so builds and strips no longer mix."),
+    (["Pistol", "Suppressor"], "Kitting in minutes",
+     "Fitting takes half an hour plus half an hour per kit (2.5 h at most), and a kit comes off in 15 minutes."),
+    (["SentryControl"], "Sentry Control",
+     "Each operator now mans six sentries, every building takes at least two, and they stay at their screens."),
+    (["SentryGun", "GauSentry"], "No power, no secret",
+     "Unpowered sentry towers show a lightning bolt on the map, and Sentry Control lists silent towers and why."),
+    (["Rpg", "GrenadeLauncher"], "Shells hit walls",
+     "Rockets, grenades and GAU-8 shells stop at buildings in their way, and rounds fired too close land as duds."),
+    (["Gunsmith", "BoltRifle"], "Icons fixed",
+     "The Gunsmith and Sentry Control show their own map icons, and squad banners use the bold weapon icons."),
+    (["Electronics", "Scope"], "Materials counter",
+     "Electronics and every Arsenal kit show in the top bar's Materials list and count towards its total."),
+    (["OperatorRifle", "TacticalGrip"], "Lasers let go",
+     "Give a squad a new order and its aiming lasers drop the old target instead of staying locked on it."),
+    (["GunHalberd", "Pike"], "Gun-Halberd from a polearm",
+     "The Gun-Halberd is now built at the Gunsmith from a polearm, plus the shotgun's wood and metal."),
+]
+
 
 def wrap(draw, text, f, width):
     lines, line = [], ""
@@ -373,7 +395,7 @@ def wrap(draw, text, f, width):
     return lines
 
 
-def progress(cards=PROGRESS, subtitle="What's new since the teaser. Still playtesting!"):
+def progress(cards=PROGRESS, subtitle="What's new since the teaser. Still playtesting!", title="ARSENAL  ·  DEV UPDATE"):
     """Dev update: one card per new feature, with the items it's about."""
     cols, card_w, card_h, gap = 3, 428, 300, 20
     width = MARGIN * 2 + cols * card_w + (cols - 1) * gap
@@ -381,7 +403,7 @@ def progress(cards=PROGRESS, subtitle="What's new since the teaser. Still playte
     height = HEADER_H + rows * card_h + (rows - 1) * gap + MARGIN
     img = Image.new("RGBA", (width, height), BG)
     draw = ImageDraw.Draw(img)
-    draw.text((MARGIN, 22), "ARSENAL  ·  DEV UPDATE", font=TITLE, fill=GREEN)
+    draw.text((MARGIN, 22), title, font=TITLE, fill=GREEN)
     draw.text((MARGIN, 76), subtitle, font=SUBTITLE, fill=DIM)
     draw.line((MARGIN, 118, width - MARGIN, 118), fill=(52, 110, 80, 255), width=2)
     head = font("segoeuib.ttf", 27)
@@ -422,6 +444,8 @@ def main():
         os.path.join(OUT, "15_progress.png"), optimize=True)
     progress(PROGRESS_5, "What's new since the last update. Polishing for release!").convert("RGB").save(
         os.path.join(OUT, "16_progress.png"), optimize=True)
+    progress(RELEASE, "Out now on GitHub, for the game's experimental branch.", "ARSENAL  ·  EXPERIMENTAL RELEASE").convert("RGB").save(
+        os.path.join(OUT, "17_release.png"), optimize=True)
     for name, title, subtitle, cols, items in GROUPS:
         sheet(title, subtitle, cols, items).convert("RGB").save(os.path.join(OUT, name), optimize=True)
         print(name, len(items))

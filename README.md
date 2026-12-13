@@ -168,6 +168,10 @@ Armour also carries gear:
 
 Every item borrows a vanilla model for now. For example, the launchers are the mortar tube held like a rifle. If you can help with low-poly weapon and armour models, animations, or getting custom meshes into IFZ (Unity 6, asset bundles), please get in touch.
 
+## Licence
+
+Arsenal © 2026 Vegt2023. You're free to play with it and change it for yourself, including on streams and in videos. Please share the link to this page rather than reuploading the files. The details are in [LICENSE.md](LICENSE.md). Arsenal is an unofficial fan mod, not affiliated with the makers of Infection Free Zone.
+
 ---
 
 # Details

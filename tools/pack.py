@@ -4,7 +4,7 @@
     BepInEx/plugins/Arsenal/Arsenal.dll
     BepInEx/plugins/Arsenal/icons/...   (from assets/icons)
     BepInEx/plugins/Arsenal/sounds/...  (from assets/sounds)
-    BepInEx/plugins/Arsenal/README.md
+    BepInEx/plugins/Arsenal/README.md, LICENSE.md
 
 Build both projects in Release first (see README). Usage: python tools/pack.py
 """
@@ -38,7 +38,8 @@ def main() -> None:
         zf.write(patcher, "BepInEx/patchers/Arsenal.Patcher.dll")
         zf.write(plugin, "BepInEx/plugins/Arsenal/Arsenal.dll")
         zf.write(ROOT / "README.md", "BepInEx/plugins/Arsenal/README.md")
-        count += 3
+        zf.write(ROOT / "LICENSE.md", "BepInEx/plugins/Arsenal/LICENSE.md")
+        count += 4
         for folder in ("icons", "sounds"):
             for path in sorted((ROOT / "assets" / folder).rglob("*")):
                 if path.is_file():
