@@ -45,8 +45,8 @@ ROTATE_DRAWN = {"AntiMaterielRifle": 38, "AntiMaterielCarbine": 38}
 
 # Banner copies (pixels at 2x the icon): close = inner lines up to this thick are filled,
 # hole = enclosed gaps smaller than this area are filled, grow = outline thickened by this much.
-BANNER_DEFAULT = dict(close=3, hole=250, grow=2)
-BANNER = {"Minigun": dict(close=2, hole=100, grow=2)}  # keep the barrel bundle apart
+BANNER_DEFAULT = dict(close=6, hole=900, grow=7)
+BANNER = {"Minigun": dict(close=2, hole=100, grow=3)}  # keep the barrel bundle apart
 # The banner cut-out drops this share of the art's width on the left (the stock) and of its height at the bottom.
 BANNER_CROP = (0.2, 0.07)
 # Handguns and the bow have their grip on the left: shown whole.
