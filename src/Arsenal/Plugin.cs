@@ -162,6 +162,7 @@ namespace Arsenal
             try
             {
                 Patches.SentryControlPatches.Refresh();
+                Patches.SentryPowerPanels.Refresh();
             }
             catch (System.Exception e)
             {

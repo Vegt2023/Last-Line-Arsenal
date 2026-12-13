@@ -80,6 +80,7 @@ namespace Arsenal.Kit
             public float NextGridTry;  // Time.unscaledTime of the next try to join a power grid
             public Status Status;      // what it's doing, or why it's silent
             public float Power = 1f;   // its last power share
+            public float AlertUntil = float.MinValue; // game time it stays on full power after its last sight of an enemy
         }
 
         /// <summary>What a sentry tower is doing, or why it's silent (logged when it changes, summed up on Sentry Control's panel).</summary>
@@ -120,6 +121,32 @@ namespace Arsenal.Kit
                 Plugin.Log.LogInfo($"Sentries at {structure.name} ({def.Name}): {Describe(status, state, def, weapon)}.");
             }
         }
+
+        /// <summary>No enemy seen lately (or not yet updated): its sentries draw only their standby power.</summary>
+        public static bool OnStandby(StructureDefenceModule module) =>
+            module == null || !States.TryGetValue(module, out TowerState state) || TimeController.GameplayTime >= state.AlertUntil;
+
+        /// <summary>The power share the tower last had (1 until it has been updated) and its status.</summary>
+        public static float PowerShare(StructureDefenceModule module) =>
+            module != null && States.TryGetValue(module, out TowerState state) ? state.Power : 1f;
+
+        /// <summary>What all sentries draw now, and would draw with every tower fighting (game units).</summary>
+        public static void TotalPower(out float now, out float fighting)
+        {
+            now = fighting = 0f;
+            foreach (StructureDefenceModule module in States.Keys)
+            {
+                Structure structure = module != null && IsSentryTower(module) ? ModuleStructure(module) : null;
+                if (structure != null)
+                {
+                    now += SentryPower.Demand(structure);
+                    fighting += SentryPower.FullDemand(structure);
+                }
+            }
+        }
+
+        /// <summary>The structure of a tower or gate's defence module.</summary>
+        public static Structure StructureOf(StructureDefenceModule module) => module != null ? ModuleStructure(module) : null;
 
         /// <summary>What a sentry tower is doing now (Idle until it has been updated).</summary>
         public static Status StatusOf(StructureDefenceModule module) =>
@@ -377,8 +404,13 @@ namespace Arsenal.Kit
             {
                 if (!stockrooms.Container.HasResource(weapon.AmmoResourceType) || !TryFindEnemy(module, structure, def, out ICharacter enemy))
                 {
-                    SetStatus(state, !stockrooms.Container.HasResource(weapon.AmmoResourceType) ? (HostilesInSight(module) ? Status.NoAmmo : Status.Idle)
-                                     : HostilesInSight(module) ? Status.NoShot : Status.Idle, structure, def, weapon);
+                    bool hostiles = HostilesInSight(module);
+                    if (hostiles)
+                    {
+                        state.AlertUntil = now + SentryPower.StandbyAfter; // tracking them: off standby
+                    }
+                    SetStatus(state, !stockrooms.Container.HasResource(weapon.AmmoResourceType) ? (hostiles ? Status.NoAmmo : Status.Idle)
+                                     : hostiles ? Status.NoShot : Status.Idle, structure, def, weapon);
                     state.Timer = IdleSearchInterval;
                     SpinDown(state, def, quiet: false); // nothing left to shoot
                     break;
@@ -392,6 +424,7 @@ namespace Arsenal.Kit
                     break;
                 }
                 state.Target = enemy;
+                state.AlertUntil = now + SentryPower.StandbyAfter; // an enemy in its sights: full power
                 SetStatus(state, Status.Firing, structure, def, weapon);
                 if (burst != null && state.Spin == Spin.Idle && burst.SpinUpSeconds.Value > 0f)
                 {

@@ -252,6 +252,11 @@ namespace Arsenal.Kit
         {
             int capacity = Capacity;
             string text = $"{Operators} at work, manning {Manned} of {capacity} sentries ({Sentries.InstalledCount()} installed)";
+            string power = SentryPower.TotalLine();
+            if (power != null)
+            {
+                text += ". " + power;
+            }
             string problems = Sentries.Problems();
             return problems == null ? text : text + ". " + problems;
         }

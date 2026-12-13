@@ -137,7 +137,7 @@ Pick a sentry in a watchtower's or gate's weapon list. Sentries are installed fr
 
 Sentries need two things:
 
-- **Power:** hook the tower or gate up to the grid with an electric pole. In a brownout they fire slower. With no power they go quiet, and the tower's map icon turns into a lightning bolt.
+- **Power:** hook the tower or gate up to the grid with an electric pole. With no enemy in sight they sit on standby and draw a quarter of their power. In a brownout they fire slower. With no power they go quiet, and the tower's map icon turns into a lightning bolt. A sentry's tooltip says what it draws, and a tower's weapon list shows what its sentries get right now.
 - **Operators:** they work at the new **Sentry Control** building, at least 2 per building. Each operator keeps 6 sentries firing, around the clock. The building's panel tells you which towers are silent and why.
 
 ### Armour
@@ -324,6 +324,8 @@ A heavy machine gun on an automated mount, for towers and gates only, so you can
   - Short of power, the grid gives every consumer the same share, and the sentries fire that much slower (at half the power, half as often; the GAU-8's spin-up too).
   - With no power (no pole in reach, nothing generating, or under 5 % of its draw), sentries don't fire and their lasers go dark. The guards hold fire as before, so an unpowered sentry tower is silent: power it or pick another weapon.
   - A tower off the grid looks for a pole every 5 s, so one built later connects it.
+  - **Standby:** with no enemy in sight, sentries draw only `StandbyPower` of their power (0.25, a placeholder; at least 0.05, so the camera keeps watching). The first sight of an enemy wakes them to full power, and they go back on standby `StandbyAfterSeconds` after the last one (10 game seconds, about 20 in-game minutes; a placeholder).
+  - **Where to see it:** a sentry's tooltip gives what one draws fighting and on standby, next to the searchlight tower's draw. A tower or gate with sentries shows a line beside its weapon list: what they get and need now, standby or fighting, in red with no power. Sentry Control's panel adds what all sentries draw now and with all fighting. All in the game's own power units, as on the grid's panels.
   - `[Weapon.SentryGun] NeedsElectricity = false` turns this off.
 - Soldiers can't use it: it stays in a squad's hold as cargo, and is never found in the world.
 - Raiders don't single out an unmanned tower for shooting them, though the infected go for any tower that's firing.
