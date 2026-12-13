@@ -1,65 +1,178 @@
 # Arsenal: weapons and armour for Infection Free Zone
 
-BepInEx 5 mod. Two parts:
+![Arsenal](promo/discord/00_arsenal.png)
 
-| File | Installs to | Job |
-|---|---|---|
-| `Arsenal.Patcher.dll` | `BepInEx/patchers` | Adds Arsenal's IDs to the game's `ResourceID` (items) and `ResearchID` (research) enums before the game loads |
-| `Arsenal.dll` | `BepInEx/plugins/Arsenal` | Creates the items, research, crafting recipes, names and visuals |
+Arsenal adds over 70 new items to Infection Free Zone:
 
-## Build
+- melee weapons and new guns, with suppressed and kitted versions of each
+- rockets and .50 calibre rifles
+- sentry guns that defend your towers and gates on their own
+- armour with real perks
 
-```
-dotnet build src/Arsenal.Patcher -c Release
-dotnet build src/Arsenal -c Release
-```
+Everything is crafted at the arms factory or at two new buildings, the **Gunsmith** and **Sentry Control**. It's unlocked through 9 new research projects.
 
-Each build copies its DLL into the game's BepInEx folder. Set `GameDir` in `Directory.Build.props` if the game is installed somewhere else. Pass `-p:DeployToGame=false` to build without copying.
+Every item has its own icon in the game's style, its own stats and its own recipe. Many also have mechanics of their own:
 
-## Adding an item
+- silent kills
+- bipods you set up before they pay off
+- a minigun that spins up
+- rockets you can watch fly, smoke trail and all
+- aiming lasers and night vision
+- armour that draws enemy fire or carries extra ammo
+- field repairs
+- squads that shoot from upper floors
 
-1. Add its ID to `src/Shared/ArsenalIds.cs`. Never rename or renumber an existing ID, because saves store items by name.
-2. Add a definition in `src/Arsenal/Items/Definitions.cs`: a `WeaponDef` for a weapon, a `GearDef` for armour, a `MaterialDef` for a plain item.
-   - `Research` gates the recipe behind an Arsenal research (a `ResearchDef` in the same file).
-   - Crafting time is relative to the copied recipe. Vanilla times are shared work that the factory's workers divide between them, so new recipes speed up with more workers in the same way.
-3. Rebuild both projects.
+## Install
 
-## Testing
+1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx/releases), version 5.4.x for Windows x64. Start the game once so BepInEx sets itself up.
+2. Download `Arsenal-<version>.zip` from the [Releases](../../releases) page.
+3. Unzip it into the game folder, the one with `Infection Free Zone.exe`. It adds:
+   - `BepInEx/patchers/Arsenal.Patcher.dll`
+   - `BepInEx/plugins/Arsenal/`, with the mod, its icons and its sounds
+4. Start the game. The new research shows up in the research tree.
 
-- Config: `BepInEx/config/com.arsenal.ifz.cfg`, or press F1 in game for ConfigurationManager. Stat changes apply the next time a save is loaded.
-- `Ctrl+F8` in game opens the Arsenal window. By default it shows only the armour look editor. Tick **Debug: show testing tools** at the top (or set `[Debug] ShowTestingTools`, default off) to show the testing tools. Debug off also disables the `Ctrl+F9` hotkey and the `BepInEx/Arsenal_dump.txt` data dump. The window with Debug on:
-  - spawn any group type (infected, bandits, army, survivors, animals, player) at the cursor, optionally armed with any weapon, including Arsenal ones;
-  - kill everything you spawned;
-  - give any weapon or armour to the selected squads, with nothing dropped and nothing crafted;
-  - try armour looks (outfit, armour model, head) live on selected squads that wear the armour. The choice is saved to the config straight away.
-  - check ammo, in the collapsible Ammo section:
-    - each selected member's weapon, with rounds left out of the magazine;
-    - Refill, 1 shot left and Empty buttons;
-    - the game's infinite-ammo switch, which is saved with the game;
-    - a button that adds 10 crates each of bullets, tank shells, fuel and grenades to a building.
-- `Ctrl+F9` in game (Debug on), then click a building: adds 3 of every Arsenal item to it.
-- `BepInEx/Arsenal_dump.txt`: vanilla weapon, armour and recipe stats, written at game start. Use it for balancing.
-- Icons: `assets/icons/<Key>.png`, deployed to `BepInEx/plugins/Arsenal/icons/`. Build them with `python tools/make_icons.py --preview`, which needs `pip install pillow numpy scipy UnityPy`. It also writes a copy of each weapon to `assets/icons/banner/`, cut out of the full-size art without the stock (handguns and the bow stay whole) and drawn bolder. The squad banner and map pointer show that copy, because they draw the icon at about 40 px, where the fine inner lines blur. `[Interface] BoldBannerIcons` turns it off.
-- Items lying on the ground: the game draws their icons from a fixed texture array of its own icons, picked by index, so Arsenal items (and the redrawn heavy MG and sniper rifle) showed another item's icon. The first time a ground icon is set up, `Kit/GroundIcons.cs` builds a copy of that array on the GPU with Arsenal's icons added as extra layers (fitted to 90% of a layer), adds the sprites to the game's list at the matching indices, and swaps the copy into the icon material. It checks that two of the game's layers came through before swapping, and logs the array size and format. `[Interface] ArsenalGroundIcons` turns it off.
-  - The tool turns white-on-black silhouettes in `art/icons_src/` (listed in its `SOURCES`) into the game's icon style: pure white on transparent, cropped tight, about 240 px on the long side.
-  - The suppressed pistol, shotgun and assault rifle are the game's own icons (read from `resources.assets`) with a suppressor drawn on (`SUPPRESSED`).
-  - The two .50 calibre rifles are drawn from shapes in the tool itself (`DRAWN`, `draw_anti_materiel`). A source PNG under the same `SOURCES` name replaces the drawing.
-  - `art/icons_preview.png` shows every icon on the game's green tile.
-- Custom firing sounds: audio files (`.wav`/`.ogg`/`.mp3`/`.flac`) under `BepInEx/plugins/Arsenal/sounds/`.
-  - Each weapon's `CustomSoundFiles` setting lists the files it uses, comma-separated, with `*` wildcards, for example `Suppressed/supressed_smg_*`. The default is `<Key>/*`. One file is picked at random per shot.
-  - `[Sound.Vanilla]` can replace the vanilla pistol, shotgun, assault rifle, sniper rifle and heavy machine gun sounds the same way. They're empty by default.
-  - Leading silence in a file is skipped automatically.
-  - Volume follows the game's Master and SFX sliders and fades with camera distance.
-  - Restart the game after adding files or changing these settings.
-  - Put sources under `assets/` in this repo; builds copy everything in `assets/` into `plugins/Arsenal/`.
-- Continuous-fire sounds (`CustomSoundLoop`, e.g. `0.7-2.5`): one sound per squad.
-  - The part before the loop plays first. For the minigun that's the spin-up, timed with `SpinUpTime` in game.
-  - The loop repeats while the squad keeps firing, and the sound is cut with a short fade (`[Sound] ContinuousFireCutFade`) as soon as they stop.
-  - Used by the minigun (`Shared/gatling_burst.mp3`).
-  - If the gun fires its last round mid-burst, the loop is cut and `CustomSpinDownSoundFiles` plays instead: the barrels whirring down (minigun: `Shared/gatling_spin_out.mp3`).
-- When Arsenal's default sounds change, `[Internal] SoundDefaultsVersion` resets every weapon's sound settings once, so saved configs pick up the new files.
-- Burst slices (`CustomSoundSlices`, e.g. `0.66@0.03,0.40,0.75,1.11`): each attack plays one slice of a long recording, of the given length, from a randomly picked start, then cuts it with a short fade. The suppressed SMG uses this on `Suppressed/silenced_smg_burst.mp3`.
-- When item stats or recipes are rebalanced, `[Internal] BalanceVersion` resets every item's stat and recipe settings once, so saved configs pick up the new numbers. Changes you made to those settings are reset too.
+**Settings:** `BepInEx/config/com.arsenal.ifz.cfg`. With [ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager) installed, press F1 in game to change them there instead.
+
+**Saves:** a save that contains Arsenal items or research needs Arsenal installed to load cleanly. Back up your saves before removing the mod.
+
+**Removing it:** delete the two parts listed in step 3.
+
+Built and tested on the Steam experimental branch (Unity 6) with BepInEx 5.4.23.
+
+## What's in it
+
+### Melee and new guns
+
+![Melee](promo/discord/01_melee.png)
+
+- **Fire Axe**: hits harder than a polearm, but you have to get close.
+- **Sledgehammer**: slow and tiring. Crushes whatever it connects with, and slows the squad.
+- **Riot Baton**: light and quick, lots of fast strikes.
+- **Pike**: keeps the infected at a distance and strikes first.
+- **Gun-Halberd**: a scattergun under a halberd head. It blasts anything that comes close, then hacks at what's left. It's built from a polearm.
+
+![New guns](promo/discord/02_new_guns.png)
+
+- **Operator Rifle**: an AR-15 carbine. Less punch per shot than the assault rifle, but faster and longer-reaching. Built to take kits.
+- **Bolt Rifle**: the plain bolt-action the whole family is built on. The game's sniper rifle is now a Bolt Rifle with a Scope.
+- **Submachine Gun**: 8-round bursts. Deadly up close and at medium range, and it eats ammo.
+- **Snub Revolver**, **Magnum Revolver** and **Marksman Revolver**: a cheap .38, a slow magnum that lands like a rifle shot, and the magnum with a hunting scope.
+- **Compound Bow**: silent, twice the punch of a plain bow, and never needs ammo.
+- **Minigun**: spins up, then shreds everything in front of it. Very heavy, very loud, and it burns through ammo.
+- **USAS-12**: a fully automatic shotgun. 5-shell bursts, two to a magazine, then a reload you'll feel.
+
+### Suppressed guns
+
+![Suppressed guns](promo/discord/03_suppressed.png)
+
+There are suppressed versions of the pistol, SMG, shotgun, assault rifle, bolt rifle, sniper rifle and Operator Rifle. They do slightly less damage and have slightly less range. In return:
+
+- hits don't give the squad away
+- they don't make the target's group fight back
+- they don't turn neutral groups hostile
+
+### Weapon kits and the Gunsmith
+
+![Weapon kits](promo/discord/08_weapon_kits.png)
+
+Kits are made at the **Gunsmith** and fitted to guns there. Every gun is built from the kits you can see on its icon:
+
+- **Suppressor**: makes the suppressed versions.
+- **Red Dot Sight**: fast shooting up close.
+- **Tactical Grip**: faster, steadier fire, and an aiming laser.
+- **Bayonet**: the soldier stabs instead of punching when the infected get close.
+- **Scope**: much longer reach.
+- **Bipod**: hits harder once the shooter has settled into position.
+
+The Gunsmith's panel has a row of guns above its recipes. Pick one to see only that gun's builds. Two tabs split the list:
+
+- **Fit kits**: kitting a gun takes half an hour plus half an hour per kit, at most 2.5 hours (one worker).
+- **Remove kits**: taking a kit off takes 15 minutes, and you get the gun and all its kits back.
+
+Unique conversions take a little longer, because they need new parts. These are the Bullpup's chassis, the USAS drum and the scoped heavy MG.
+
+Other new materials:
+
+- **Electronics**: made at the Tool Factory and found when scavenging. Used in sights, lasers, powered armour and the sentries.
+- **Armour Repair Kit**: squads carrying kits patch up their armour once they're out of a fight.
+
+### CQB and Marksman builds
+
+![CQB builds](promo/discord/04_cqb_builds.png)
+
+**CQB builds** add a red dot and a tactical grip, plus a bayonet on long guns. They fire faster, show an aiming laser, and enemies inside a building react to them later. They're made for clearing houses.
+
+- **Bullpup Rifle**: the ultimate CQB gun.
+- **CQB USAS-12**: adds a 20-round drum.
+
+![Marksman builds](promo/discord/05_marksman_builds.png)
+
+**Marksman builds** add a long scope, often with a bipod. They have much longer reach, fire a little slower, and hit harder once settled. This group also includes:
+
+- a slug-firing shotgun
+- the **Marksman Bullpup**
+- a scoped **Marksman Heavy MG** on a tripod
+
+### Heavy weapons
+
+![Heavy weapons](promo/discord/06_heavy_weapons.png)
+
+- **Anti-Materiel Rifle / Carbine**: .50 cal rounds that go through body armour, then burst at the target.
+- **20 mm Rifle**: a cannon a soldier can barely carry. Tears up vehicles and walls.
+- **90 mm Recoilless Rifle**: set it up on its bipod first. A red laser marks the target for a few seconds before each shot, so you have time to cancel.
+- **RPG**: a reloadable rocket launcher.
+- **LAW**: a single-use rocket carried like grenades, with its own **Fire LAW** button on the squad panel.
+- **Grenade Launcher** and **Revolver Grenade Launcher**: lob 40 mm grenades in an arc into a horde.
+
+Soldiers never fire explosives at point-blank range. Rockets, 20 mm rounds and the GAU-8 need a clear line of fire, while grenades lob over buildings.
+
+### Sentry guns
+
+![Sentry guns](promo/discord/13_sentries.png)
+
+Pick a sentry in a watchtower's or gate's weapon list. Sentries are installed from your stockrooms and fire on their own, day and night.
+
+- **Sentry Gun**: a heavy MG on a motorised mount, with an orange targeting laser.
+- **GAU-8 Sentry**: a 30 mm rotary cannon. Each burst rains a hundred small explosive shells on the target's group. It's a dumb clanker, though: friendly fire is on, at a fifth of the damage, so mind your walls.
+
+Sentries need two things:
+
+- **Power:** hook the tower or gate up to the grid with an electric pole. In a brownout they fire slower. With no power they go quiet, and the tower's map icon turns into a lightning bolt.
+- **Operators:** they work at the new **Sentry Control** building, at least 2 per building. Each operator keeps 6 sentries firing, around the clock. The building's panel tells you which towers are silent and why.
+
+### Armour
+
+![Armour](promo/discord/07_armour.png)
+
+- **Operator Armour**: the best protection against gunfire. Night vision, and harder hits when clearing buildings.
+- **Sniper Smock**: longer reach and harder hits once settled.
+- **Ghillie Suit** and **Recon Ghillie**: enemies can't pick the wearer out from a distance. The Recon version adds night vision and thermals.
+- **Medic Vest**: patches the whole squad up whenever it isn't fighting.
+- **Hazmat Suit**: protects against the colony's sickness and the burning sun.
+- **EOD Suit**: the wearer walks out of explosions that would kill anyone else.
+- **Heavy Gunner Armour** and the **exoskeletons**: heavy weapons fire sooner and land closer, and the exoskeletons add powered melee blows.
+
+Armour also carries gear:
+
+- pouches give the wearer up to +75% ammo
+- many sets add crate slots to the squad's inventory for loot
+
+### Out in the world
+
+- Guns and kits turn up in gun stores, and sometimes in ordinary houses.
+- Electronics turn up in stores, labs and garages.
+- Army soldiers wear Arsenal armour, and a few carry a LAW, a 20 mm rifle or a 90 mm. Kill them, take it.
+- Once in a long while a house hides an RPG.
+
+## Help wanted: 3D models and animations
+
+Every item borrows a vanilla model for now. For example, the launchers are the mortar tube held like a rifle. If you can help with low-poly weapon and armour models, animations, or getting custom meshes into IFZ (Unity 6, asset bundles), please get in touch.
+
+---
+
+# Details
+
+Everything below is the full reference: exact numbers, how each mechanic works, and the config setting for each.
 
 ## Operator Armour
 
@@ -538,3 +651,72 @@ The game's heavy MG with a scope, on a tripod. Made from a heavy MG + Scope + Bi
 The Operator Rifle is a barebones AR-15: 34 / 11 damage, 82.5 reach, 94% of the assault rifle's damage per second. It's unlocked by Gunsmithing.
 
 A save that contains Arsenal items or research needs Arsenal installed to load cleanly.
+
+---
+
+# For developers
+
+The mod is a BepInEx 5 mod in two parts:
+
+| File | Installs to | Job |
+|---|---|---|
+| `Arsenal.Patcher.dll` | `BepInEx/patchers` | Adds Arsenal's IDs to the game's `ResourceID` (items) and `ResearchID` (research) enums before the game loads |
+| `Arsenal.dll` | `BepInEx/plugins/Arsenal` | Creates the items, research, crafting recipes, names and visuals |
+
+## Build
+
+```
+dotnet build src/Arsenal.Patcher -c Release
+dotnet build src/Arsenal -c Release
+```
+
+Each build copies its DLL into the game's BepInEx folder. Set `GameDir` in `Directory.Build.props` if the game is installed somewhere else. Pass `-p:DeployToGame=false` to build without copying.
+
+## Adding an item
+
+1. Add its ID to `src/Shared/ArsenalIds.cs`. Never rename or renumber an existing ID, because saves store items by name.
+2. Add a definition in `src/Arsenal/Items/Definitions.cs`: a `WeaponDef` for a weapon, a `GearDef` for armour, a `MaterialDef` for a plain item.
+   - `Research` gates the recipe behind an Arsenal research (a `ResearchDef` in the same file).
+   - Crafting time is relative to the copied recipe. Vanilla times are shared work that the factory's workers divide between them, so new recipes speed up with more workers in the same way.
+3. Rebuild both projects.
+
+## Testing
+
+- Config: `BepInEx/config/com.arsenal.ifz.cfg`, or press F1 in game for ConfigurationManager. Stat changes apply the next time a save is loaded.
+- `Ctrl+F8` in game opens the Arsenal window. By default it shows only the armour look editor. Tick **Debug: show testing tools** at the top (or set `[Debug] ShowTestingTools`, default off) to show the testing tools. Debug off also disables the `Ctrl+F9` hotkey and the `BepInEx/Arsenal_dump.txt` data dump. The window with Debug on:
+  - spawn any group type (infected, bandits, army, survivors, animals, player) at the cursor, optionally armed with any weapon, including Arsenal ones;
+  - kill everything you spawned;
+  - give any weapon or armour to the selected squads, with nothing dropped and nothing crafted;
+  - try armour looks (outfit, armour model, head) live on selected squads that wear the armour. The choice is saved to the config straight away.
+  - check ammo, in the collapsible Ammo section:
+    - each selected member's weapon, with rounds left out of the magazine;
+    - Refill, 1 shot left and Empty buttons;
+    - the game's infinite-ammo switch, which is saved with the game;
+    - a button that adds 10 crates each of bullets, tank shells, fuel and grenades to a building.
+- `Ctrl+F9` in game (Debug on), then click a building: adds 3 of every Arsenal item to it.
+- `BepInEx/Arsenal_dump.txt`: vanilla weapon, armour and recipe stats, written at game start. Use it for balancing.
+- Icons: `assets/icons/<Key>.png`, deployed to `BepInEx/plugins/Arsenal/icons/`. Build them with `python tools/make_icons.py --preview`, which needs `pip install pillow numpy scipy UnityPy`. It also writes a copy of each weapon to `assets/icons/banner/`, cut out of the full-size art without the stock (handguns and the bow stay whole) and drawn bolder. The squad banner and map pointer show that copy, because they draw the icon at about 40 px, where the fine inner lines blur. `[Interface] BoldBannerIcons` turns it off.
+- Items lying on the ground: the game draws their icons from a fixed texture array of its own icons, picked by index, so Arsenal items (and the redrawn heavy MG and sniper rifle) showed another item's icon. The first time a ground icon is set up, `Kit/GroundIcons.cs` builds a copy of that array on the GPU with Arsenal's icons added as extra layers (fitted to 90% of a layer), adds the sprites to the game's list at the matching indices, and swaps the copy into the icon material. It checks that two of the game's layers came through before swapping, and logs the array size and format. `[Interface] ArsenalGroundIcons` turns it off.
+  - The tool turns white-on-black silhouettes in `art/icons_src/` (listed in its `SOURCES`) into the game's icon style: pure white on transparent, cropped tight, about 240 px on the long side.
+  - The suppressed pistol, shotgun and assault rifle are the game's own icons (read from `resources.assets`) with a suppressor drawn on (`SUPPRESSED`).
+  - The two .50 calibre rifles are drawn from shapes in the tool itself (`DRAWN`, `draw_anti_materiel`). A source PNG under the same `SOURCES` name replaces the drawing.
+  - `art/icons_preview.png` shows every icon on the game's green tile.
+- Custom firing sounds: audio files (`.wav`/`.ogg`/`.mp3`/`.flac`) under `BepInEx/plugins/Arsenal/sounds/`.
+  - Each weapon's `CustomSoundFiles` setting lists the files it uses, comma-separated, with `*` wildcards, for example `Suppressed/supressed_smg_*`. The default is `<Key>/*`. One file is picked at random per shot.
+  - `[Sound.Vanilla]` can replace the vanilla pistol, shotgun, assault rifle, sniper rifle and heavy machine gun sounds the same way. They're empty by default.
+  - Leading silence in a file is skipped automatically.
+  - Volume follows the game's Master and SFX sliders and fades with camera distance.
+  - Restart the game after adding files or changing these settings.
+  - Put sources under `assets/` in this repo; builds copy everything in `assets/` into `plugins/Arsenal/`.
+- Continuous-fire sounds (`CustomSoundLoop`, e.g. `0.7-2.5`): one sound per squad.
+  - The part before the loop plays first. For the minigun that's the spin-up, timed with `SpinUpTime` in game.
+  - The loop repeats while the squad keeps firing, and the sound is cut with a short fade (`[Sound] ContinuousFireCutFade`) as soon as they stop.
+  - Used by the minigun (`Shared/gatling_burst.mp3`).
+  - If the gun fires its last round mid-burst, the loop is cut and `CustomSpinDownSoundFiles` plays instead: the barrels whirring down (minigun: `Shared/gatling_spin_out.mp3`).
+- When Arsenal's default sounds change, `[Internal] SoundDefaultsVersion` resets every weapon's sound settings once, so saved configs pick up the new files.
+- Burst slices (`CustomSoundSlices`, e.g. `0.66@0.03,0.40,0.75,1.11`): each attack plays one slice of a long recording, of the given length, from a randomly picked start, then cuts it with a short fade. The suppressed SMG uses this on `Suppressed/silenced_smg_burst.mp3`.
+- When item stats or recipes are rebalanced, `[Internal] BalanceVersion` resets every item's stat and recipe settings once, so saved configs pick up the new numbers. Changes you made to those settings are reset too.
+
+## Packing a release
+
+Build both projects in Release, then run `python tools/pack.py`. It writes `dist/Arsenal-<version>.zip`, laid out like the game folder.
